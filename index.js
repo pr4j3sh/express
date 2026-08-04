@@ -11,9 +11,9 @@ const {
 } = require("exhandlers");
 const express = require("express");
 
-const port = process.env.PORT;
-const hostname = process.env.HOSTNAME;
-const origins = process.env.ORIGINS;
+const port = process.env.PORT || 5000;
+const hostname = process.env.HOSTNAME || "127.0.0.1";
+const origins = process.env.ORIGINS || "http://127.0.0.1:5000";
 
 const server = express();
 const logger = initLogger("info", transports);
@@ -37,6 +37,15 @@ server.get(
 server.use(notFoundHandler);
 server.use(errorHandler);
 
-server.listen(port, hostname, async () => {
+const serverInstance = server.listen(port, hostname, () => {
   console.log(`server running @ http://${hostname}:${port}`);
 });
+
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => {
+    serverInstance.close(() => {
+      console.log(`${signal} received, shutting down`);
+      process.exit(0);
+    });
+  });
+}

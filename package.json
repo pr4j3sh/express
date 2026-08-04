@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Running tests..\" && exit 1",
     "start": "node .",
     "dev": "nodemon --env-file=.env ."
   },
